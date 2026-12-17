@@ -41,4 +41,14 @@ Roblox Studio, Luau and Claude Code.
 
 ## Screenshots
 
-Screenshots are coming. They will live in the [screenshots](screenshots) folder.
+Work in progress, captured in Roblox Studio. More coming as the game develops.
+
+![Title screen](screenshots/01-title-screen.jpg)
+
+![Gameplay HUD](screenshots/03-gameplay-hud.jpg)
+
+![Inventory, eggs](screenshots/04-inventory-eggs.jpg)
+
+![Inventory, dragons](screenshots/05-inventory-dragons.jpg)
+
+![Settings](screenshots/02-settings.jpg)
