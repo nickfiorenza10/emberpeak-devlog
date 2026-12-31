@@ -1,54 +1,97 @@
 # Emberpeak
 
-*Hatch 'Em If You Can*
+![Lava pours down the volcano during an eruption, with a giant dragon awake on the crater](screenshots/06-eruption.jpg)
 
-A Roblox collect-and-hatch simulator with an escape twist. Players dig dragon eggs out of an erupting volcano, carry them home before the lava arrives, and hatch dragons that earn Cash every second. Cash buys the speed to climb higher, where the eggs are rarer and the escape window is shorter.
+**A Roblox game where you run up an erupting volcano, dig up a dragon egg, and get it home before the lava catches you.**
 
-This repository is a public devlog: documentation and progress notes for a game in active development. The game itself is built in Roblox Studio and is not published here.
+The eggs hatch into dragons. Dragons earn Cash, and Cash gets you higher up the volcano, where the eggs are rarer and the run home is longer. The danger is the volcano, not other players: nobody can steal from you.
 
-## What is built
+![A player runs downhill with an egg and a small red dragon while lava pours over the wall behind](screenshots/escape.gif)
 
-- **World:** a terrain-sculpted volcano island with height-based zones, eight base plots around the foot, zone signposts and a barrier ring that gates the upper zones.
-- **Eruptions:** a timed cycle of calm, warning countdown, lava rivers pouring down fairly chosen sides, and cooling. Lava hits are checked on the server and send players back to their base. An event framework supports variants such as Lava Rush and Ash Storm.
-- **Digging and carrying:** hold to dig buried eggs, with dig time set by rarity and shovel tier. One egg is carried at a time, and the carry slows the player.
-- **Nests, hatching and income:** nests with hatch timers, a hatch reveal sequence, part-built placeholder dragons, Cash income per second and offline earnings.
-- **Interface:** HUD, inventory, settings panel, loading screen and title screen, all from one theme system and laid out for phone, PC and console.
-- **Audio and atmosphere:** music that follows the eruption phase, plus per-zone lighting, fog and ambient particles that blend smoothly across zone borders.
-- **Feel:** sprint, a cartoon lava death, camera shake and a soft dust cloud on jumps.
-- **Saving:** DataStore saving with a session lock, autosave, retries and a safe no-save mode.
+I design and direct the game, and I build it with [Claude Code](https://claude.com/claude-code). I decide what the game is, how it should look and feel, and what is good enough. Claude Code writes most of the code and builds in Roblox Studio with me. I'm a first-year AI major, and this is my first Roblox game.
 
-## How it is built
+**Status:** in development, not released yet. It has been tested in Roblox Studio on a PC, and I played an earlier version on my own phone. Testing on more phones, with a gamepad and with friends is still to do.
 
-- **Roblox Studio and Luau.** Scripts are organised into server services, client controllers and shared modules.
-- **Server-authoritative design.** The server owns Cash, eggs, dragons, digging and lava hits. Clients only draw effects and send small requests, which the server validates for distance, ownership and cooldowns. Digging, for example, has no "finished" message a client could fake.
-- **Data-driven content.** Zones, dragons, rarities, shovels and events are rows in config tables, so new content does not need new code.
-- **DataStore saving with session locking.** One service owns all player data. It writes with `UpdateAsync`, uses a compact versioned save format with migrations, and takes a lock on each record so two servers cannot overwrite each other. A stale lock from a crashed server expires, loads retry with backoff, and a failed load puts the player in a no-save mode instead of risking their data. Load failures log a plain reason.
-- **UI theme system.** Every screen is built from one theme module: dark basalt panels, ember and gold highlights, one font family, one icon style, shared press and hover feedback, and automatic scaling and gamepad selection.
-- **Effects stay light.** Effects run on the client, scale with an Effects Quality setting and are capped for phones.
+## What's new
 
-Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the build log with test notes is in [docs/PROGRESS.md](docs/PROGRESS.md).
+*December 30, 2026*
+
+- **Six new dragons**, each with its own shape and way of fighting.
+- **A partner dragon.** Pick one of your dragons and it follows you up the volcano and fights beside you.
+- **Thick lava.** It rolls, piles up behind walls and spills over them.
+- **A new look** for all four zones, the bases and the crater.
+- **A faster start.** You reach your first egg much sooner.
+
+The full story, day by day, is in the [devlog](DEVLOG.md).
+
+### Before and after
+
+Two weeks apart: December 17 on the left, December 30 on the right.
+
+| | Before | After |
+| --- | --- | --- |
+| **The volcano** | ![The old volcano: a bare hill with a flat red sheet of lava](screenshots/2026-12-17/01-title-screen.jpg) | ![The new volcano: walls, windmills, crystals and a dragon on the crater](screenshots/after-volcano.jpg) |
+| **The dragons** | ![An old dragon made of simple round shapes](screenshots/2026-12-17/05-inventory-dragons.jpg) | ![The new Ember Dragon on a stone stand](screenshots/after-dragons.jpg) |
+
+## A tour of the volcano
+
+**Foothills.** Tulip fields and windmills. Common eggs, and a short run home.
+
+![Foothills](screenshots/02-foothills.jpg)
+
+**Ash Forest.** Burnt trees, bells and fires behind the windows.
+
+![Ash Forest](screenshots/03-ash-forest.jpg)
+
+**Obsidian Caves.** Purple crystal behind a big gate. You need better gear to get in.
+
+![Obsidian Caves](screenshots/04-obsidian-caves.jpg)
+
+**Magma Rivers.** Forges and lava wheels, right under the crater dragon.
+
+![Magma Rivers](screenshots/05-magma-rivers.jpg)
+
+### Dig, hatch, collect
+
+| Digging up an egg | Your base |
+| --- | --- |
+| ![Digging up a Rare egg](screenshots/07-digging-an-egg.jpg) | ![A base with eggs in nests and sleeping dragons](screenshots/12-base-with-dragons.jpg) |
+
+![An egg cracks open and a Crater King appears](screenshots/hatch.gif)
+
+### The dragons
+
+From left to right: Ash, Ember, Obsidian, Magma, Crater King and Core Wyrm.
+
+![All six dragons in a row](screenshots/09-dragons.jpg)
+
+| A partner dragon in a fight | The enemies |
+| --- | --- |
+| ![An Ember Dragon breathes fire at three enemies](screenshots/10-partner-fight.jpg) | ![Pebble Crawler, Cinder Hopper, Shard Beetle and Molten Blob](screenshots/11-enemies.jpg) |
+
+### The screens
+
+| Title | Shop | Phone layout (simulated in Studio) |
+| --- | --- | --- |
+| ![Title screen](screenshots/01-title-screen.jpg) | ![Shop](screenshots/13-shop.jpg) | ![Phone layout](screenshots/14-phone-layout.jpg) |
+
+## How it's built
+
+- **Roblox Studio and Luau**, with Claude Code connected to Studio so it can build, run the game and take screenshots.
+- **The server decides what matters**, such as Cash, eggs and damage. Your device draws the effects.
+- **Dragons, zones and prices are rows in tables**, so most changes are a number and not new code.
+- **One style guide for the world and one theme for the screens**, so everything looks like the same game.
+
+There is a little more in [How Emberpeak is built](docs/ARCHITECTURE.md). The game's code is private.
+
+## What I learned
+
+- Being specific matters when you build with AI. "Make it look better" is a wish. A list of what finished looks like gets much better results.
+- Play your own game. The tests passed, but when I recorded myself playing, I felt too slow and a pop-up covered my character for most of a minute.
+- Looks aren't enough. I put a lot of work into the world before I checked how long a new player waits for their first dragon. Now that comes first.
 
 ## Roadmap
 
-- **Next:** upgrade shop (speed, jump, carry capacity, luck), all rarities with Obsidian Caves and Magma Rivers, and live-tunable config.
-- **Hooks:** Dragon Index collection book, daily login rewards and a daily Super Eruption, rebirth, a squad bonus for friends who escape together, and fusing duplicate dragons.
-- **Launch prep:** ground-arrow tutorial with a guaranteed early Rare egg, game passes and developer products, sound and screen-shake polish, and testing with a small group of players.
-- **After launch:** the Crater Rim zone, then one new mythical creature every two to three weeks, starting with the Phoenix, with new zones, eruption types and limited events in between.
-
-## Built with
-
-Roblox Studio, Luau and Claude Code.
-
-## Screenshots
-
-Work in progress, captured in Roblox Studio. More coming as the game develops.
-
-![Title screen](screenshots/01-title-screen.jpg)
-
-![Gameplay HUD](screenshots/03-gameplay-hud.jpg)
-
-![Inventory, eggs](screenshots/04-inventory-eggs.jpg)
-
-![Inventory, dragons](screenshots/05-inventory-dragons.jpg)
-
-![Settings](screenshots/02-settings.jpg)
+- **Next:** testing on more phones, with a gamepad and with friends, and reasons to come back every day.
+- **Then:** new goals for players who have hatched everything, and more to do together.
+- **Later:** release, and new places to explore.
